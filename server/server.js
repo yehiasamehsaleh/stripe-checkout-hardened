@@ -1,7 +1,6 @@
 require("dotenv").config()
 
 const express = require("express")
-const cors = require("cors")
 const helmet = require("helmet")
 const rateLimit = require("express-rate-limit")
 const Stripe = require("stripe")
@@ -67,11 +66,22 @@ app.post("/webhook", express.raw({ type: "application/json" }), (req, res) => {
 // Everything below the webhook uses the JSON body parser, a single-origin CORS policy, and a
 // per-IP rate limit on the endpoint that creates Stripe sessions.
 app.use(express.json())
-app.use(cors({ origin: process.env.CLIENT_URL, methods: ["POST"] }))
+
+// Single-origin CORS, dependency-free. Only the configured client origin may call the API from a
+// browser. The origin is fixed from config and never reflected from the request, and no
+// credentials are allowed (this API uses no cookies), so an attacker page cannot read responses.
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", process.env.CLIENT_URL)
+  res.setHeader("Vary", "Origin")
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS")
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Idempotency-Key")
+  if (req.method === "OPTIONS") return res.sendStatus(204)
+  next()
+})
 
 const checkoutLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 20,
+  limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
 })

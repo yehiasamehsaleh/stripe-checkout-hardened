@@ -54,9 +54,17 @@ the `success_url` redirect, which the buyer controls and can open without having
 ### Baseline service hardening
 - `helmet()` for secure response headers and `x-powered-by` disabled.
 - A per-IP rate limit on the session-creation endpoint (abuse and cost control).
-- CORS locked to a single configured origin.
+- A dependency-free single-origin CORS policy: the allowed origin is fixed from config, never
+  reflected from the request, and no credentials are allowed (this API uses no cookies), so an
+  attacker page cannot read an authenticated cross-site response.
 - Required environment variables are validated at startup; a missing secret stops the process at
   boot rather than failing per request.
+
+### Dependency currency
+Every runtime dependency is a current (2025 or newer) release: `stripe` 23, `express` 5.1,
+`helmet` 8, `express-rate-limit` 8, `dotenv` 17. The unmaintained `cors` package (last released in
+2018) was removed in favour of the small CORS handler above, so there is no pre-2025 dependency in
+the tree.
 
 ## Running it
 
