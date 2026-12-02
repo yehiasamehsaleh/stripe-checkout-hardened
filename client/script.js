@@ -5,6 +5,8 @@ button.addEventListener("click", () => {
     headers: {
       "Content-Type": "application/json",
     },
+    // The client sends only item ids and quantities - never a price. The server looks the
+    // price up in its own catalog, so the amount charged cannot be tampered with here.
     body: JSON.stringify({
       items: [
         { id: 1, quantity: 3 },
